@@ -1,0 +1,605 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}CtrlDuo Dashboard{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f6f9;
+            margin: 0;
+        }
+
+        .sidebar {
+            height: 100vh;
+            background-color: #50a5cf;
+            color: white;
+            padding-top: 20px;
+            position: fixed;
+            width: 250px;
+        }
+
+        .sidebar a {
+            color: white;
+            display: block;
+            padding: 15px 20px;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+
+        .sidebar a:hover {
+            background-color: #3a89b1;
+        }
+
+        .content {
+            margin-left: 250px;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        /* ====== HEADER ====== */
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #ffffff;
+            padding: 15px 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            margin-bottom: 25px;
+        }
+
+        .dashboard-header h2 {
+            font-size: 1.4rem;
+            color: #123b8d;
+            margin: 0;
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .user-info .user-name {
+            font-weight: 600;
+            color: #1d4ed8;
+        }
+
+        .user-info .user-role {
+            font-size: 0.85rem;
+            color: #fff;
+            padding: 3px 10px;
+            border-radius: 10px;
+            margin-top: 3px;
+        }
+
+        .role-propietario {
+            background: #2563eb;
+        }
+
+        .role-inquilino {
+            background: #22c55e;
+        }
+
+        /* ====== TARJETAS ====== */
+        .card {
+            border-radius: 12px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+        }
+
+        .badge-status {
+            padding: 5px 10px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .badge-pendiente {
+            background-color: #f0ad4e;
+            color: white;
+        }
+
+        .badge-en_proceso {
+            background-color: #5bc0de;
+            color: white;
+        }
+
+        .badge-finalizado {
+            background-color: #5cb85c;
+            color: white;
+        }
+         /* ======================================
+           ESTILOS DEL CHATBOT
+        ====================================== */
+        .chat-widget {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 9999;
+        }
+
+        .chat-button {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            font-size: 28px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .chat-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .chat-window {
+            position: fixed;
+            bottom: 90px;
+            right: 20px;
+            width: 380px;
+            height: 550px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        .chat-window.active {
+            display: flex;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-header h3 {
+            margin: 0;
+            font-size: 18px;
+        }
+
+        .chat-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: #f8f9fa;
+        }
+
+        .chat-message {
+            margin-bottom: 15px;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .message-bot {
+            background: white;
+            padding: 12px 15px;
+            border-radius: 15px 15px 15px 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            max-width: 85%;
+        }
+
+        .message-user {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 15px;
+            border-radius: 15px 15px 5px 15px;
+            margin-left: auto;
+            max-width: 85%;
+            text-align: right;
+        }
+
+        .chat-input-area {
+            padding: 15px;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 25px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .chat-input:focus {
+            border-color: #667eea;
+        }
+
+        .chat-send {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .chat-send:hover {
+            transform: scale(1.1);
+        }
+
+        .typing-indicator {
+            display: none;
+            padding: 10px;
+        }
+
+        .typing-indicator.active {
+            display: block;
+        }
+
+        .typing-dots {
+            display: inline-block;
+        }
+
+        .typing-dots span {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: #667eea;
+            border-radius: 50%;
+            margin: 0 2px;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dots span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dots span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+            0%, 60%, 100% {
+                transform: translateY(0);
+            }
+            30% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .quick-questions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .quick-question-btn {
+            background: #e3f2fd;
+            border: 1px solid #667eea;
+            color: #667eea;
+            padding: 8px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .quick-question-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        @media (max-width: 480px) {
+            .chat-window {
+                width: calc(100vw - 40px);
+                height: calc(100vh - 140px);
+                right: 20px;
+                bottom: 90px;
+            }
+        }
+    </style>
+
+    {% block styles %}{% endblock %}
+</head>
+
+    
+
+<body>
+    
+    <div class="d-flex">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <h3 class="text-center mb-4">CtrlDuo</h3>
+            <a href="{% url 'listar_inmuebles' %}"> Inmuebles</a>
+            <a href="{% url 'lista_contratos' %}"> Contratos</a>
+            <a href="{% url 'listar_mantenimientos' %}"> Mantenimientos</a>
+            <a href="{% url 'perfil' %}"> Perfil</a>
+            <a href="{% url 'logout' %}"> Cerrar Sesión</a>
+        </div>
+
+        <!-- Main content -->
+        <div class="content">
+            <!-- ===== HEADER DE USUARIO ===== -->
+            <div class="dashboard-header">
+                <h2>{% block section_title %}Panel Principal{% endblock %}</h2>
+                <div class="user-info">
+                    <span class="user-name">{{ request.user.first_name }} {{ request.user.last_name }}</span>
+                    <span class="user-role 
+                        {% if request.user.profile.tipo_usuario == 'PROPIETARIO' %}
+                            role-propietario
+                        {% elif request.user.profile.tipo_usuario == 'INQUILINO' %}
+                            role-inquilino
+                        {% endif %}
+                    ">
+                        {{ request.user.profile.get_tipo_usuario_display }}
+                    </span>
+                </div>
+            </div>
+
+            <!-- ========================================
+                 SECCIÓN DE NOTIFICACIONES
+            ======================================== -->
+            {% if notificaciones %}
+            <div class="notifications-container">
+                <div class="notifications-header">
+                    <div class="notifications-title">
+                        🔔 Notificaciones
+                        <span class="notifications-badge">{{ total_notificaciones }}</span>
+                    </div>
+                </div>
+
+                {% for notif in notificaciones %}
+                <div class="notification-card {{ notif.clase }}">
+                    <div class="notification-content">
+                        <div class="notification-icon">{{ notif.icono }}</div>
+                        <div class="notification-body">
+                            <div class="notification-title">{{ notif.titulo }}</div>
+                            <div class="notification-message">{{ notif.mensaje|safe }}</div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="notifications-container">
+                <div class="no-notifications">
+                    <div class="no-notifications-icon">✅</div>
+                    <div class="no-notifications-text">No hay notificaciones pendientes. ¡Todo está en orden!</div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- ===== CONTENIDO PRINCIPAL ===== -->
+            {% block content %}
+            <h2 class="text-primary mb-4">Dashboard Propietario</h2>
+
+            <div class="row">
+                <!-- Estadística: Inmuebles -->
+                <div class="col-md-4 mb-4">
+                    <div class="card p-4 text-center">
+                        <h5>Inmuebles Registrados</h5>
+                        <h2>{{ inmuebles|length }}</h2>
+                        <a href="{% url 'listar_inmuebles' %}" class="btn btn-outline-light mt-2">Ver detalles</a>
+                    </div>
+                </div>
+
+                <!-- Estadística: Contratos -->
+                <div class="col-md-4 mb-4">
+                    <div class="card p-4 text-center">
+                        <h5>Contratos Activos</h5>
+                        <h2>{{ contratos|length }}</h2>
+                        <a href="{% url 'lista_contratos' %}" class="btn btn-outline-light mt-2">Ver contratos</a>
+                    </div>
+                </div>
+
+                <!-- Estadística: Mantenimientos -->
+                <div class="col-md-4 mb-4">
+                    <div class="card p-4 text-center">
+                        <h5>Solicitudes de Mantenimiento</h5>
+                        <h2>{{ mantenimientos|length }}</h2>
+                        <a href="{% url 'listar_mantenimientos' %}" class="btn btn-outline-light mt-2">Ver detalles</a>
+                    </div>
+                </div>
+            </div>
+            {% endblock %}
+        </div>
+
+        {% block scripts %}{% endblock %}
+    </div>
+
+    
+    <!-- ======================================
+         WIDGET DEL CHATBOT
+    ====================================== -->
+    <div class="chat-widget">
+        <button class="chat-button" onclick="toggleChat()">
+            💬
+        </button>
+        
+        <div class="chat-window" id="chatWindow">
+            <div class="chat-header">
+                <h3>🤖 Asistente Virtual</h3>
+                <button class="chat-close" onclick="toggleChat()">×</button>
+            </div>
+            
+            <div class="chat-messages" id="chatMessages">
+                <div class="chat-message">
+                    <div class="message-bot">
+                        👋 ¡Hola! Soy tu asistente virtual.<br><br>
+                        Puedo ayudarte con información sobre tus contratos. ¿Qué necesitas saber?
+                    </div>
+                </div>
+                
+                <div class="quick-questions">
+                    <button class="quick-question-btn" onclick="sendQuickQuestion('¿Cuándo vence mi contrato?')">
+                        📅 Vencimiento
+                    </button>
+                    <button class="quick-question-btn" onclick="sendQuickQuestion('¿Cuánto debo de renta?')">
+                        💵 Renta
+                    </button>
+                    <button class="quick-question-btn" onclick="sendQuickQuestion('¿Cuál es mi próximo pago?')">
+                        📆 Próximo pago
+                    </button>
+                    <button class="quick-question-btn" onclick="sendQuickQuestion('¿Cuántos inmuebles tengo?')">
+                        🏘️ Mis inmuebles
+                    </button>
+                </div>
+                
+                <div class="typing-indicator" id="typingIndicator">
+                    <div class="typing-dots">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="chat-input-area">
+                <input type="text" class="chat-input" id="chatInput" 
+                       placeholder="Escribe tu pregunta..." 
+                       onkeypress="handleKeyPress(event)">
+                <button class="chat-send" onclick="sendMessage()">➤</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    function toggleChat() {
+        const chatWindow = document.getElementById('chatWindow');
+        chatWindow.classList.toggle('active');
+        
+        if (chatWindow.classList.contains('active')) {
+            document.getElementById('chatInput').focus();
+        }
+    }
+
+    function handleKeyPress(event) {
+        if (event.key === 'Enter') {
+            sendMessage();
+        }
+    }
+
+    function sendQuickQuestion(question) {
+        document.getElementById('chatInput').value = question;
+        sendMessage();
+    }
+
+    async function sendMessage() {
+        const input = document.getElementById('chatInput');
+        const pregunta = input.value.trim();
+        
+        if (!pregunta) return;
+        
+        // Agregar mensaje del usuario
+        addMessage(pregunta, 'user');
+        input.value = '';
+        
+        // Mostrar indicador de escritura
+        const typingIndicator = document.getElementById('typingIndicator');
+        typingIndicator.classList.add('active');
+        
+        try {
+            // Obtener token CSRF
+            const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+            
+            // Enviar pregunta al backend
+            const response = await fetch('/chatbot/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrftoken
+                },
+                body: JSON.stringify({ pregunta: pregunta })
+            });
+            
+            const data = await response.json();
+            
+            // Ocultar indicador de escritura
+            typingIndicator.classList.remove('active');
+            
+            // Agregar respuesta del bot
+            if (data.respuesta) {
+                addMessage(data.respuesta, 'bot');
+            } else {
+                addMessage('❌ Lo siento, hubo un error. Intenta de nuevo.', 'bot');
+            }
+            
+        } catch (error) {
+            typingIndicator.classList.remove('active');
+            addMessage('❌ Error de conexión. Verifica tu internet.', 'bot');
+            console.error('Error:', error);
+        }
+    }
+
+    function addMessage(text, sender) {
+        const messagesContainer = document.getElementById('chatMessages');
+        const messageDiv = document.createElement('div');
+        messageDiv.className = 'chat-message';
+        
+        const messageContent = document.createElement('div');
+        messageContent.className = sender === 'user' ? 'message-user' : 'message-bot';
+        messageContent.innerHTML = text;
+        
+        messageDiv.appendChild(messageContent);
+        messagesContainer.appendChild(messageDiv);
+        
+        // Scroll al final
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

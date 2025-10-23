@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lista de Inmuebles</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #d6d8d9;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: rgb(20, 19, 97);
+            text-align: center;
+            margin-bottom: 40px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 7px 7px 7px rgba(0, 0, 0, 0.151);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: #667ae6;
+        }
+
+        th {
+            color: white;
+            padding: 20px 15px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 1em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid #ffe0d1;
+            transition: all 0.3s ease;
+        }
+
+        tbody tr:hover {
+            background: #fff9f5;
+            transform: scale(1.01);
+        }
+
+        tbody tr:last-child {
+            border-bottom: none;
+        }
+
+        td {
+            padding: 18px 15px;
+            color: #333;
+        }
+
+        td:nth-child(4) {
+            font-weight: 600;
+            color: #667ae6;
+            font-size: 1.1em;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 60px 20px;
+            color: #667ae6;
+            font-size: 1.2em;
+        }
+
+        .link-container {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        a {
+            display: inline-block;
+            background: white;
+            color: #667ae6;
+            border: 3px solid #667ae6;
+            text-decoration: none;
+            font-weight: 600;
+            padding: 15px 40px;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+        }
+
+        a:hover {
+            background: #667ae6;
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        @media (max-width: 768px) {
+            table {
+                font-size: 0.9em;
+            }
+
+            th,
+            td {
+                padding: 12px 8px;
+            }
+
+            h1 {
+                font-size: 2em;
+            }
+        }
+
+        .badge {
+            display: inline-block;
+            background: #ffe0d1;
+            color: #ff6b6b;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Lista de Inmuebles</h1>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Dirección</th>
+                        <th>Ciudad</th>
+                        <th>Precio</th>
+                        <th>Descripción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for inmueble in inmuebles %}
+                    <tr>
+                        <td><strong>{{ inmueble.nombre }}</strong></td>
+                        <td>{{ inmueble.direccion }}</td>
+                        <td><span class="badge">{{ inmueble.ciudad }}</span></td>
+                        <td>${{ inmueble.precio }}</td>
+                        <td>{{ inmueble.descripcion }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="empty-message">
+                            No hay inmuebles registrados todavía
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="link-container">
+            <a href="{% url 'registrar_inmueble' %}">Registrar nuevo inmueble</a>
+        </div>
+    </div>
+</body>
+
+</html>
